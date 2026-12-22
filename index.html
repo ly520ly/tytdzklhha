@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>冬至 · 曾招晴</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: #07111f;
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    color: #fff3df;
+  }
+
+  #scene {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .sky {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 78% 14%, rgba(120,165,255,.22), transparent 24%),
+      linear-gradient(to bottom, #06101d 0%, #10243d 58%, #24334a 100%);
+  }
+
+  .stars { position: absolute; inset: 0; pointer-events: none; }
+
+  .star {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 7px rgba(255,255,255,.8);
+    animation: twinkle 2.6s infinite ease-in-out;
+  }
+
+  @keyframes twinkle {
+    0%,100% { opacity: .35; transform: scale(.8); }
+    50% { opacity: 1; transform: scale(1.25); }
+  }
+
+  .moon {
+    position: absolute;
+    top: 7%;
+    right: 9%;
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: #f6efd9;
+    box-shadow: 0 0 36px rgba(230,240,255,.5);
+  }
+
+  .room {
+    position: absolute;
+    inset: 0;
+    transition: opacity 1.4s ease, transform 1.4s ease;
+  }
+
+  .room.leave {
+    opacity: 0;
+    transform: scale(1.04);
+    pointer-events: none;
+  }
+
+  .wall {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 50% 72%, rgba(255,119,35,.18), transparent 34%),
+      linear-gradient(to bottom, rgba(255,255,255,.06), transparent 36%),
+      repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 76px),
+      linear-gradient(to bottom, #2a1c18, #160f0c);
+    transition: background 1.2s ease;
+  }
+
+  .room.warm .wall {
+    background:
+      radial-gradient(circle at 50% 72%, rgba(255,126,42,.42), transparent 48%),
+      radial-gradient(circle at 50% 55%, rgba(255,190,92,.18), transparent 35%),
+      linear-gradient(to bottom, #3a241a, #21130d);
+  }
+
+  .window {
+    position: absolute;
+    top: 10%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(380px, 70vw);
+    height: 185px;
+    border: 11px solid #5a3826;
+    border-radius: 14px;
+    background: linear-gradient(to bottom, #102039, #263d5b);
+    box-shadow: 0 22px 50px rgba(0,0,0,.45);
+    overflow: hidden;
+  }
+
+  .window::before,
+  .window::after {
+    content: "";
+    position: absolute;
+    background: #5a3826;
+    z-index: 3;
+  }
+
+  .window::before {
+    left: 50%; top: 0;
+    width: 9px; height: 100%;
+    transform: translateX(-50%);
+  }
+
+  .window::after {
+    left: 0; top: 50%;
+    width: 100%; height: 9px;
+    transform: translateY(-50%);
+  }
+
+  .window .moon {
+    width: 38px; height: 38px;
+    top: 24px; right: 32px;
+  }
+
+  .floor {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 25%;
+    background:
+      repeating-linear-gradient(90deg, rgba(0,0,0,.18) 0 2px, transparent 2px 92px),
+      linear-gradient(to bottom, #68422c, #2c1a12);
+    transition: background 1.2s ease;
+  }
+
+  .room.warm .floor {
+    background:
+      radial-gradient(ellipse at 50% 40%, rgba(255,139,54,.35), transparent 58%),
+      repeating-linear-gradient(90deg, rgba(0,0,0,.16) 0 2px, transparent 2px 92px),
+      linear-gradient(to bottom, #8a5735, #3a2115);
+  }
+
+  .rug {
+    position: absolute;
+    bottom: 6%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(650px, 90vw);
+    height: 112px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, #9a563b, #5c2d22 72%, transparent 74%);
+  }
+
+  .heater {
+    position: absolute;
+    bottom: 13%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 190px;
+    height: 116px;
+    border-radius: 22px 22px 15px 15px;
+    background: linear-gradient(#493228, #19120f);
+    border: 4px solid #6b4632;
+    box-shadow: 0 24px 45px rgba(0,0,0,.5);
+    z-index: 6;
+    cursor: pointer;
+  }
+
+  .heater.ready {
+    box-shadow:
+      0 24px 45px rgba(0,0,0,.5),
+      0 0 42px rgba(255,126,42,.62);
+  }
+
+  .fire {
+    position: absolute;
+    left: 50%;
+    bottom: 18px;
+    width: 54px;
+    height: 30px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: radial-gradient(circle, #5b3020 0%, #241510 70%, transparent 72%);
+    transition: width .8s ease, height .8s ease, background .8s ease;
+  }
+
+  .heater.burning .fire {
+    width: 126px;
+    height: 76px;
+    background:
+      radial-gradient(ellipse at 50% 78%, #fff6b8 0%, #ffd05a 22%, #ff8a28 50%, #e14a1c 74%, transparent 78%);
+    animation: flicker 1.05s infinite alternate ease-in-out;
+  }
+
+  .flame-tongue {
+    position: absolute;
+    left: 50%;
+    bottom: 28px;
+    width: 30px;
+    height: 58px;
+    border-radius: 50% 50% 45% 45% / 72% 72% 28% 28%;
+    background: linear-gradient(to top, #e84618, #ff9d2e 48%, #fff0a2 100%);
+    filter: blur(.4px);
+    opacity: 0;
+    transform-origin: bottom center;
+  }
+
+  .heater.burning .flame-tongue {
+    opacity: .96;
+    animation: flameDance .62s infinite alternate ease-in-out;
+  }
+
+  .flame-tongue.f2 {
+    width: 22px;
+    height: 46px;
+    left: calc(50% - 22px);
+    animation-delay: .18s;
+    background: linear-gradient(to top, #c93414, #ff7b22 55%, #ffd96a);
+  }
+
+  .flame-tongue.f3 {
+    width: 20px;
+    height: 42px;
+    left: calc(50% + 4px);
+    animation-delay: .31s;
+    background: linear-gradient(to top, #d83b15, #ff9c35 55%, #ffe88a);
+  }
+
+  @keyframes flicker {
+    from { transform: translateX(-50%) scale(.92); }
+    to { transform: translateX(-50%) scale(1.08); }
+  }
+
+  @keyframes flameDance {
+    from { transform: translateX(-50%) rotate(-5deg) scaleY(.9); }
+    to { transform: translateX(-50%) rotate(6deg) scaleY(1.16); }
+  }
+
+  .logs {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    width: 92px;
+    height: 14px;
+    transform: translateX(-50%) rotate(-8deg);
+    background: #744126;
+    border-radius: 10px;
+    box-shadow: 32px 8px 0 #4c2918;
+  }
+
+  .heater-tip {
+    position: absolute;
+    left: 50%;
+    top: -34px;
+    transform: translateX(-50%);
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(25,15,10,.78);
+    border: 1px solid rgba(255,220,170,.22);
+    color: #ffe3b5;
+    font-size: 13px;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity .3s;
+  }
+
+  .heater:hover .heater-tip,
+  .heater.ready .heater-tip { opacity: 1; }
+
+  .warm-glow {
+    position: absolute;
+    left: 50%;
+    bottom: 5%;
+    width: 620px;
+    height: 380px;
+    transform: translateX(-50%);
+    background:
+      radial-gradient(ellipse, rgba(255,151,58,.42), rgba(255,92,28,.12) 42%, transparent 70%);
+    opacity: 0;
+    transition: opacity 1.2s ease;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .warm-glow.show { opacity: 1; }
+
+  .table {
+    position: absolute;
+    bottom: 22%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(360px, 72vw);
+    height: 32px;
+    border-radius: 12px;
+    background: linear-gradient(#a97349, #6b4329);
+    box-shadow: 0 16px 28px rgba(0,0,0,.38);
+    z-index: 5;
+  }
+
+  .table::before,
+  .table::after {
+    content: "";
+    position: absolute;
+    top: 28px;
+    width: 13px;
+    height: 76px;
+    background: #4d2d1c;
+  }
+
+  .table::before { left: 38px; }
+  .table::after { right: 38px; }
+
+  .plate {
+    position: absolute;
+    bottom: 43px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 142px;
+    height: 38px;
+    border-radius: 50%;
+    background: #f5e8d4;
+    box-shadow: 0 10px 20px rgba(0,0,0,.3);
+    z-index: 6;
+  }
+
+  .dumplings {
+    position: absolute;
+    bottom: 52px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 25px;
+    letter-spacing: 4px;
+    z-index: 7;
+  }
+
+  .steam {
+    position: absolute;
+    bottom: 86px;
+    width: 10px;
+    height: 62px;
+    border-left: 3px solid rgba(255,255,255,.48);
+    border-radius: 50%;
+    animation: steam 3s infinite ease-in-out;
+    z-index: 8;
+  }
+
+  .steam.s1 { left: calc(50% - 26px); animation-delay: 0s; }
+  .steam.s2 { left: calc(50% - 4px); animation-delay: .8s; }
+  .steam.s3 { left: calc(50% + 18px); animation-delay: 1.5s; }
+
+  @keyframes steam {
+    0% { transform: translateY(10px) scaleX(.8); opacity: 0; }
+    35% { opacity: .8; }
+    100% { transform: translateY(-38px) scaleX(1.4); opacity: 0; }
+  }
+
+  .couple {
+    position: absolute;
+    bottom: 13%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 300px;
+    height: 220px;
+    z-index: 10;
+  }
+
+  .night-couple {
+    position: absolute;
+    bottom: 7%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 300px;
+    height: 205px;
+    z-index: 18;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1.2s ease, transform 1.2s ease;
+  }
+
+  .night-couple.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .bench {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 286px;
+    height: 62px;
+    z-index: 1;
+  }
+
+  .bench::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 286px;
+    height: 18px;
+    border-radius: 12px;
+    background: linear-gradient(#b77b49, #704326);
+    box-shadow: 0 5px 10px rgba(0,0,0,.28);
+  }
+
+  .bench::after {
+    content: "";
+    position: absolute;
+    top: 15px;
+    left: 24px;
+    width: 10px;
+    height: 48px;
+    background: #5b341f;
+    box-shadow: 228px 0 0 #5b341f;
+  }
+
+  .person {
+    position: absolute;
+    bottom: 28px;
+    width: 145px;
+    height: 184px;
+    cursor: pointer;
+    transition: transform .35s ease, filter .35s ease;
+    z-index: 2;
+  }
+
+  .night-couple .person {
+    cursor: default;
+    filter: brightness(.82) saturate(.9);
+  }
+
+  .person:hover { transform: translateY(-4px); }
+  .person.locked { cursor: default; filter: saturate(.75) brightness(.88); }
+  .person.male { left: 1px; }
+  .person.female { right: 1px; }
+
+  .person svg { width: 100%; height: 100%; overflow: visible; }
+
+  .name-tag {
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 4px 13px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    white-space: nowrap;
+    background: rgba(255,244,225,.94);
+    color: #5a3324;
+    box-shadow: 0 5px 14px rgba(0,0,0,.25);
+    z-index: 20;
+  }
+
+  .male .name-tag { color: #244a78; }
+  .female .name-tag { color: #8b3d5d; }
+
+  .arm {
+    transform-origin: 50% 22%;
+    transition: transform .55s cubic-bezier(.2,.8,.2,1);
+  }
+
+  .male.feed .arm { transform: rotate(32deg); }
+  .female.feed .arm { transform: rotate(-32deg); }
+
+  .chopsticks {
+    position: absolute;
+    width: 82px;
+    height: 5px;
+    z-index: 18;
+    opacity: 0;
+    transform-origin: left center;
+    transition: opacity .25s ease;
+  }
+
+  .chopsticks::before,
+  .chopsticks::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    width: 82px;
+    height: 2px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #7b4a27, #d5a15f);
+  }
+
+  .chopsticks::before { top: 0; transform: rotate(-2deg); }
+  .chopsticks::after { top: 4px; transform: rotate(2deg); }
+
+  .chopsticks.male-chop {
+    left: 104px;
+    top: 103px;
+    transform: rotate(18deg);
+  }
+
+  .chopsticks.female-chop {
+    right: 104px;
+    top: 103px;
+    transform: scaleX(-1) rotate(18deg);
+  }
+
+  .person.feed .chopsticks { opacity: 1; }
+
+  .held-dumpling {
+    position: absolute;
+    font-size: 19px;
+    z-index: 19;
+    opacity: 0;
+  }
+
+  .male .held-dumpling { left: 171px; top: 111px; }
+  .female .held-dumpling { right: 171px; top: 111px; }
+
+  .person.feed .held-dumpling {
+    opacity: 1;
+    animation: dumplingMove 1.25s ease-in-out forwards;
+  }
+
+  @keyframes dumplingMove {
+    0% { transform: translate(0,0) scale(.85); }
+    55% { transform: translate(var(--dx), var(--dy)) scale(1); }
+    100% { transform: translate(var(--dx), var(--dy)) scale(.9); }
+  }
+
+  .mouth { transition: d .3s ease; }
+
+  .person.eat .mouth {
+    d: path("M47 103 Q53 109 59 103");
+  }
+
+  .cup {
+    position: absolute;
+    bottom: 48px;
+    font-size: 23px;
+    z-index: 8;
+  }
+
+  .cup.a { left: calc(50% - 125px); }
+  .cup.b { right: calc(50% - 125px); }
+
+  .top-wish,
+  .bottom-wish {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 46;
+    text-align: center;
+    pointer-events: none;
+    white-space: nowrap;
+    text-shadow: 0 2px 12px rgba(0,0,0,.9);
+  }
+
+  .top-wish {
+    top: 68px;
+    padding: 8px 20px;
+    border-radius: 999px;
+    background: rgba(28,18,13,.48);
+    border: 1px solid rgba(255,226,183,.18);
+    color: #ffe6bf;
+    font-size: clamp(14px, 2vw, 18px);
+    letter-spacing: 2px;
+  }
+
+  .bottom-wish {
+    bottom: 24px;
+    padding: 8px 20px;
+    border-radius: 999px;
+    background: rgba(20,13,10,.58);
+    border: 1px solid rgba(255,226,183,.16);
+    color: #ffd9a6;
+    font-size: clamp(13px, 1.8vw, 17px);
+    letter-spacing: 1.5px;
+  }
+
+  .center-wish {
+    position: absolute;
+    left: 50%;
+    top: 45%;
+    transform: translate(-50%, -50%);
+    width: min(720px, 88vw);
+    text-align: center;
+    z-index: 45;
+    pointer-events: none;
+    padding: 26px 24px;
+    border-radius: 28px;
+    background: rgba(25,14,10,.28);
+    backdrop-filter: blur(5px);
+    border: 1px solid rgba(255,225,180,.18);
+    box-shadow: 0 18px 60px rgba(0,0,0,.28);
+  }
+
+  .center-wish h1 {
+    font-size: clamp(27px, 4.2vw, 42px);
+    letter-spacing: 5px;
+    color: #ffe8c4;
+    text-shadow: 0 0 24px rgba(255,150,65,.6);
+    margin-bottom: 16px;
+  }
+
+  .center-wish p {
+    font-size: clamp(16px, 2.2vw, 20px);
+    line-height: 2;
+    color: #fff0d7;
+    text-shadow: 0 2px 10px rgba(0,0,0,.85);
+  }
+
+  .center-wish .miss {
+    margin-top: 8px;
+    color: #ffd7a1;
+    font-size: clamp(15px, 2vw, 18px);
+  }
+
+  .progress {
+    position: absolute;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 50;
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: rgba(30,18,12,.62);
+    border: 1px solid rgba(255,235,205,.25);
+    color: #ffe8c4;
+    font-size: 14px;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+
+  .action {
+    position: absolute;
+    right: 24px;
+    bottom: 78px;
+    padding: 11px 22px;
+    border: 1px solid rgba(255,235,205,.35);
+    border-radius: 999px;
+    background: rgba(30,18,12,.62);
+    color: #ffe8c4;
+    backdrop-filter: blur(8px);
+    z-index: 50;
+    cursor: pointer;
+  }
+
+  .action:disabled { opacity: .45; cursor: not-allowed; }
+  .action:not(:disabled):hover { background: rgba(80,45,25,.78); }
+
+  .outside {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1.3s ease;
+    z-index: 5;
+  }
+
+  .outside.show { opacity: 1; pointer-events: auto; }
+
+  .snow-ground {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 25%;
+    background:
+      radial-gradient(ellipse at 20% 0%, rgba(255,255,255,.55), transparent 42%),
+      linear-gradient(to bottom, #dce8f4, #9eb4cc);
+    transition: background 1.2s ease;
+  }
+
+  .outside.warm .snow-ground {
+    background:
+      radial-gradient(ellipse at 50% 55%, rgba(255,145,55,.38), transparent 52%),
+      radial-gradient(ellipse at 20% 0%, rgba(255,255,255,.55), transparent 42%),
+      linear-gradient(to bottom, #e6edf4, #b4c2d0);
+  }
+
+  .tree {
+    position: absolute;
+    bottom: 18%;
+    width: 100px;
+    height: 170px;
+    opacity: .72;
+  }
+
+  .tree.left { left: 5%; }
+  .tree.right { right: 6%; transform: scale(.85); }
+
+  .outside-heater {
+    position: absolute;
+    left: 50%;
+    bottom: 13%;
+    transform: translateX(-50%);
+    width: 150px;
+    height: 100px;
+    z-index: 16;
+    cursor: pointer;
+  }
+
+  .outside-heater .bowl {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 132px;
+    height: 38px;
+    border-radius: 0 0 68px 68px;
+    background: linear-gradient(#555d68, #242a33);
+    border: 4px solid #747d88;
+  }
+
+  .outside-heater .fire {
+    bottom: 34px;
+    width: 42px;
+    height: 24px;
+  }
+
+  .outside-heater.burning .fire {
+    width: 104px;
+    height: 62px;
+  }
+
+  .outside-heater .flame-tongue { bottom: 42px; }
+  .outside-heater .flame-tongue.f2 { left: calc(50% - 22px); }
+  .outside-heater .flame-tongue.f3 { left: calc(50% + 4px); }
+
+  .outside-heater .heater-tip { top: -30px; }
+
+  .outside-glow {
+    position: absolute;
+    left: 50%;
+    bottom: 8%;
+    width: 520px;
+    height: 310px;
+    transform: translateX(-50%);
+    background:
+      radial-gradient(ellipse, rgba(255,151,58,.46), rgba(255,92,28,.14) 44%, transparent 70%);
+    opacity: 0;
+    transition: opacity 1.2s ease;
+    pointer-events: none;
+    z-index: 8;
+  }
+
+  .outside-glow.show { opacity: 1; }
+
+  canvas#fireworks {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 12;
+    pointer-events: none;
+  }
+
+  .meteor-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 14;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .meteor {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    opacity: 0;
+    transform: rotate(45deg);
+    filter: drop-shadow(0 0 7px rgba(190,225,255,.8));
+  }
+
+  .meteor.run {
+    animation: meteorDiagonal var(--duration) linear forwards;
+  }
+
+  @keyframes meteorDiagonal {
+    0% {
+      opacity: 0;
+      transform: translate(0,0) rotate(45deg) scale(.72);
+    }
+    8% { opacity: 1; }
+    82% { opacity: .9; }
+    100% {
+      opacity: 0;
+      transform: translate(var(--dx), var(--dy)) rotate(45deg) scale(1);
+    }
+  }
+
+  .meteor svg { width: 100%; height: 100%; overflow: visible; }
+
+  @media (max-width: 700px) {
+    .couple,
+    .night-couple {
+      width: 270px;
+      height: 198px;
+      bottom: 16%;
+    }
+
+    .night-couple { bottom: 9%; }
+    .bench { width: 258px; }
+    .bench::before { width: 258px; }
+    .bench::after { left: 20px; box-shadow: 218px 0 0 #5b341f; }
+
+    .person { width: 132px; height: 164px; bottom: 25px; }
+    .person.male { left: 0; }
+    .person.female { right: 0; }
+
+    .name-tag { font-size: 12px; padding: 3px 10px; }
+    .chopsticks { width: 68px; }
+    .chopsticks::before,
+    .chopsticks::after { width: 68px; }
+    .male .chopsticks { left: 90px; top: 91px; }
+    .female .chopsticks { right: 90px; top: 91px; }
+    .held-dumpling { font-size: 16px; }
+    .male .held-dumpling { left: 147px; top: 99px; }
+    .female .held-dumpling { right: 147px; top: 99px; }
+
+    .center-wish { padding: 18px 14px; top: 43%; }
+    .top-wish {
+      top: 58px;
+      max-width: 92vw;
+      white-space: normal;
+      line-height: 1.6;
+    }
+    .bottom-wish {
+      bottom: 14px;
+      max-width: 94vw;
+      white-space: normal;
+      line-height: 1.6;
+    }
+    .progress { top: 12px; font-size: 12px; }
+    .action {
+      right: 50%;
+      bottom: 68px;
+      transform: translateX(50%);
+      white-space: nowrap;
+    }
+
+    .outside-heater {
+      width: 118px;
+      height: 82px;
+      bottom: 14%;
+    }
+  }
+</style>
+</head>
+<body>
+<div id="scene">
+  <div class="sky">
+    <div class="stars" id="stars"></div>
+    <div class="moon"></div>
+  </div>
+
+  <div class="room" id="room">
+    <div class="wall"></div>
+    <div class="window"><div class="moon"></div></div>
+    <div class="floor"></div>
+    <div class="rug"></div>
+    <div class="warm-glow" id="warmGlow"></div>
+
+    <div class="heater" id="heater">
+      <div class="heater-tip" id="heaterTip">点击火炉，让暖意升起来</div>
+      <div class="fire"></div>
+      <div class="flame-tongue f1"></div>
+      <div class="flame-tongue f2"></div>
+      <div class="flame-tongue f3"></div>
+      <div class="logs"></div>
+    </div>
+
+    <div class="table"></div>
+    <div class="plate"></div>
+    <div class="dumplings">🥟🥟🥟</div>
+
+    <div class="steam s1"></div>
+    <div class="steam s2"></div>
+    <div class="steam s3"></div>
+
+    <div class="couple" id="diningCouple">
+      <div class="bench"></div>
+
+      <div class="person male" id="male">
+        <div class="name-tag">兰颖</div>
+        <svg viewBox="0 0 150 190">
+          <ellipse cx="75" cy="181" rx="48" ry="8" fill="rgba(0,0,0,.25)"/>
+          <path d="M35 154 Q75 134 115 154 L124 184 L26 184 Z" fill="#5d83c7"/>
+          <path d="M43 111 Q75 96 107 111 L116 158 Q75 174 34 158 Z" fill="#789ee0"/>
+          <path d="M50 114 Q75 130 100 114" fill="none" stroke="#eaf2ff" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="75" cy="76" r="34" fill="#ffd9c0"/>
+          <path d="M41 72 Q40 34 75 33 Q111 34 109 73 Q96 54 78 57 Q61 50 41 72 Z" fill="#25212d"/>
+          <path d="M47 61 Q58 43 78 42" fill="none" stroke="#40354a" stroke-width="6" stroke-linecap="round"/>
+          <ellipse cx="63" cy="78" rx="3.5" ry="4.5" fill="#29232b"/>
+          <ellipse cx="87" cy="78" rx="3.5" ry="4.5" fill="#29232b"/>
+          <circle cx="64" cy="76" r="1.2" fill="#fff"/>
+          <circle cx="88" cy="76" r="1.2" fill="#fff"/>
+          <path class="mouth" d="M67 94 Q75 100 83 94" fill="none" stroke="#a95454" stroke-width="2.8" stroke-linecap="round"/>
+          <circle cx="54" cy="89" r="5.5" fill="#ff9e9e" opacity=".42"/>
+          <circle cx="96" cy="89" r="5.5" fill="#ff9e9e" opacity=".42"/>
+          <g class="arm">
+            <path d="M102 118 Q121 128 126 146" fill="none" stroke="#789ee0" stroke-width="14" stroke-linecap="round"/>
+            <circle cx="127" cy="148" r="8" fill="#ffd9c0"/>
+          </g>
+        </svg>
+        <div class="chopsticks male-chop"></div>
+        <div class="held-dumpling" style="--dx: 22px; --dy: -18px;">🥟</div>
+      </div>
+
+      <div class="person female" id="female">
+        <div class="name-tag">曾招晴</div>
+        <svg viewBox="0 0 150 190">
+          <ellipse cx="75" cy="181" rx="48" ry="8" fill="rgba(0,0,0,.25)"/>
+          <path d="M35 154 Q75 134 115 154 L124 184 L26 184 Z" fill="#b86a86"/>
+          <path d="M43 111 Q75 96 107 111 L116 158 Q75 174 34 158 Z" fill="#d1849d"/>
+          <path d="M50 114 Q75 130 100 114" fill="none" stroke="#ffe6ee" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="75" cy="76" r="34" fill="#ffe1ca"/>
+          <path d="M40 73 Q35 34 75 32 Q115 34 110 75 Q103 55 88 54 Q75 64 62 54 Q48 58 40 73 Z" fill="#3a2731"/>
+          <path d="M43 67 Q36 96 47 121" fill="none" stroke="#3a2731" stroke-width="11" stroke-linecap="round"/>
+          <path d="M107 67 Q114 96 103 121" fill="none" stroke="#3a2731" stroke-width="11" stroke-linecap="round"/>
+          <path d="M94 45 Q105 35 113 45 Q105 54 94 45 Z" fill="#ff9db5"/>
+          <ellipse cx="63" cy="78" rx="3.5" ry="4.5" fill="#29232b"/>
+          <ellipse cx="87" cy="78" rx="3.5" ry="4.5" fill="#29232b"/>
+          <circle cx="64" cy="76" r="1.2" fill="#fff"/>
+          <circle cx="88" cy="76" r="1.2" fill="#fff"/>
+          <path class="mouth" d="M67 94 Q75 100 83 94" fill="none" stroke="#a95454" stroke-width="2.8" stroke-linecap="round"/>
+          <circle cx="54" cy="89" r="5.5" fill="#ff9e9e" opacity=".45"/>
+          <circle cx="96" cy="89" r="5.5" fill="#ff9e9e" opacity=".45"/>
+          <g class="arm">
+            <path d="M48 118 Q29 128 24 146" fill="none" stroke="#d1849d" stroke-width="14" stroke-linecap="round"/>
+            <circle cx="23" cy="148" r="8" fill="#ffe1ca"/>
+          </g>
+        </svg>
+        <div class="chopsticks female-chop"></div>
+        <div class="held-dumpling" style="--dx: -22px; --dy: -18px;">🥟</div>
+      </div>
+    </div>
+
+    <div class="cup a">🍵</div>
+    <div class="cup b">🍵</div>
+  </div>
+
+  <div class="outside" id="outside">
+    <div class="snow-ground"></div>
+
+    <svg class="tree left" viewBox="0 0 100 170">
+      <rect x="44" y="118" width="12" height="48" fill="#4b2e1e"/>
+      <path d="M50 8 L86 70 L68 70 L94 122 L6 122 L32 70 L14 70 Z" fill="#24483e"/>
+      <path d="M50 8 L66 38 L34 38 Z" fill="#e8f4ff" opacity=".8"/>
+      <path d="M32 70 L50 42 L68 70 Z" fill="#e8f4ff" opacity=".55"/>
+    </svg>
+
+    <svg class="tree right" viewBox="0 0 100 170">
+      <rect x="44" y="118" width="12" height="48" fill="#4b2e1e"/>
+      <path d="M50 8 L86 70 L68 70 L94 122 L6 122 L32 70 L14 70 Z" fill="#24483e"/>
+      <path d="M50 8 L66 38 L34 38 Z" fill="#e8f4ff" opacity=".8"/>
+      <path d="M32 70 L50 42 L68 70 Z" fill="#e8f4ff" opacity=".55"/>
+    </svg>
+
+    <div class="outside-glow" id="outsideGlow"></div>
+
+    <div class="outside-heater" id="outsideHeater">
+      <div class="heater-tip" id="outsideTip">点击火堆，在室外也暖一暖</div>
+      <div class="fire"></div>
+      <div class="flame-tongue f1"></div>
+      <div class="flame-tongue f2"></div>
+      <div class="flame-tongue f3"></div>
+      <div class="bowl"></div>
+    </div>
+  </div>
+
+  <div class="night-couple" id="nightCouple">
+    <div class="bench"></div>
+
+    <div class="person male">
+      <div class="name-tag">兰颖</div>
+      <svg viewBox="0 0 150 190">
+        <ellipse cx="75" cy="181" rx="48" ry="8" fill="rgba(0,0,0,.35)"/>
+        <path d="M35 154 Q75 134 115 154 L124 184 L26 184 Z" fill="#405f94"/>
+        <path d="M43 111 Q75 96 107 111 L116 158 Q75 174 34 158 Z" fill="#5579b8"/>
+        <path d="M50 114 Q75 130 100 114" fill="none" stroke="#dbe9ff" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="75" cy="76" r="34" fill="#e8c3a8"/>
+        <path d="M41 72 Q40 34 75 33 Q111 34 109 73 Q96 54 78 57 Q61 50 41 72 Z" fill="#1e1b25"/>
+        <ellipse cx="63" cy="78" rx="3.5" ry="4.5" fill="#1d1922"/>
+        <ellipse cx="87" cy="78" rx="3.5" ry="4.5" fill="#1d1922"/>
+        <circle cx="64" cy="76" r="1.2" fill="#fff"/>
+        <circle cx="88" cy="76" r="1.2" fill="#fff"/>
+        <path d="M67 94 Q75 99 83 94" fill="none" stroke="#8c4848" stroke-width="2.8" stroke-linecap="round"/>
+        <circle cx="54" cy="89" r="5.5" fill="#ff9e9e" opacity=".32"/>
+        <circle cx="96" cy="89" r="5.5" fill="#ff9e9e" opacity=".32"/>
+        <path d="M103 121 Q121 132 124 151" fill="none" stroke="#5579b8" stroke-width="14" stroke-linecap="round"/>
+        <circle cx="125" cy="153" r="8" fill="#e8c3a8"/>
+      </svg>
+    </div>
+
+    <div class="person female">
+      <div class="name-tag">曾招晴</div>
+      <svg viewBox="0 0 150 190">
+        <ellipse cx="75" cy="181" rx="48" ry="8" fill="rgba(0,0,0,.35)"/>
+        <path d="M35 154 Q75 134 115 154 L124 184 L26 184 Z" fill="#8f4f68"/>
+        <path d="M43 111 Q75 96 107 111 L116 158 Q75 174 34 158 Z" fill="#b66d87"/>
+        <path d="M50 114 Q75 130 100 114" fill="none" stroke="#ffe1ea" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="75" cy="76" r="34" fill="#f0d0b9"/>
+        <path d="M40 73 Q35 34 75 32 Q115 34 110 75 Q103 55 88 54 Q75 64 62 54 Q48 58 40 73 Z" fill="#2e1f28"/>
+        <path d="M43 67 Q36 96 47 121" fill="none" stroke="#2e1f28" stroke-width="11" stroke-linecap="round"/>
+        <path d="M107 67 Q114 96 103 121" fill="none" stroke="#2e1f28" stroke-width="11" stroke-linecap="round"/>
+        <path d="M94 45 Q105 35 113 45 Q105 54 94 45 Z" fill="#ff9db5"/>
+        <ellipse cx="63" cy="78" rx="3.5" ry="4.5" fill="#241c24"/>
+        <ellipse cx="87" cy="78" rx="3.5" ry="4.5" fill="#241c24"/>
+        <circle cx="64" cy="76" r="1.2" fill="#fff"/>
+        <circle cx="88" cy="76" r="1.2" fill="#fff"/>
+        <path d="M67 94 Q75 99 83 94" fill="none" stroke="#8c4848" stroke-width="2.8" stroke-linecap="round"/>
+        <circle cx="54" cy="89" r="5.5" fill="#ff9e9e" opacity=".35"/>
+        <circle cx="96" cy="89" r="5.5" fill="#ff9e9e" opacity=".35"/>
+        <path d="M47 121 Q29 132 26 151" fill="none" stroke="#b66d87" stroke-width="14" stroke-linecap="round"/>
+        <circle cx="25" cy="153" r="8" fill="#f0d0b9"/>
+      </svg>
+    </div>
+  </div>
+
+  <canvas id="fireworks"></canvas>
+  <div class="meteor-layer" id="meteorLayer"></div>
+
+  <div class="progress" id="progress">互动进度：0 / 2</div>
+  <div class="top-wish">愿这个冬天，温暖常伴，平安喜乐</div>
+
+  <div class="center-wish">
+    <h1>祝曾招晴 冬至快乐<br>安乐无忧</h1>
+    <p>要好好睡觉，好好吃饭，注意温暖。</p>
+    <div class="miss">我会思念你的。</div>
+  </div>
+
+  <div class="bottom-wish">愿岁岁有暖，日日有光，所有美好都如约而至</div>
+  <button class="action" id="actionBtn" disabled>请先完成兰颖喂曾招晴</button>
+</div>
+
+<script>
+  const room = document.getElementById("room");
+  const outside = document.getElementById("outside");
+  const male = document.getElementById("male");
+  const female = document.getElementById("female");
+  const nightCouple = document.getElementById("nightCouple");
+  const progress = document.getElementById("progress");
+  const btn = document.getElementById("actionBtn");
+
+  const heater = document.getElementById("heater");
+  const heaterTip = document.getElementById("heaterTip");
+  const warmGlow = document.getElementById("warmGlow");
+
+  const outsideHeater = document.getElementById("outsideHeater");
+  const outsideTip = document.getElementById("outsideTip");
+  const outsideGlow = document.getElementById("outsideGlow");
+
+  const canvas = document.getElementById("fireworks");
+  const ctx = canvas.getContext("2d");
+  const meteorLayer = document.getElementById("meteorLayer");
+
+  const fed = { maleToFemale: false, femaleToMale: false };
+  let feeding = false;
+  let indoorFire = false;
+  let outdoorFire = false;
+  let stage = 0;
+  let fireworksOn = false;
+  let meteorOn = false;
+  let audioCtx = null;
+
+  const starsBox = document.getElementById("stars");
+  for (let i = 0; i < 90; i++) {
+    const s = document.createElement("div");
+    s.className = "star";
+    s.style.left = Math.random() * 100 + "%";
+    s.style.top = Math.random() * 65 + "%";
+    s.style.animationDelay = Math.random() * 2.5 + "s";
+    starsBox.appendChild(s);
+  }
+
+  function resize() {
+    canvas.width = innerWidth;
+    canvas.height = innerHeight;
+  }
+  resize();
+  addEventListener("resize", resize);
+
+  function initAudio() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume();
+  }
+
+  function playBoom(power = 1, type = "peony") {
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+
+    const master = audioCtx.createGain();
+    master.gain.value = 0.85;
+    master.connect(audioCtx.destination);
+
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type === "willow" ? "triangle" : "sine";
+    osc.frequency.setValueAtTime(95 + Math.random() * 55, now);
+    osc.frequency.exponentialRampToValueAtTime(28 + Math.random() * 12, now + 0.85);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.24 * power, now + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.05);
+    osc.connect(gain).connect(master);
+    osc.start(now);
+    osc.stop(now + 1.1);
+
+    const bufferSize = Math.floor(audioCtx.sampleRate * 0.9);
+    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 2.2);
+    }
+
+    const noise = audioCtx.createBufferSource();
+    const filter = audioCtx.createBiquadFilter();
+    const noiseGain = audioCtx.createGain();
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(type === "ring" ? 1500 : 1050, now);
+    filter.frequency.exponentialRampToValueAtTime(260, now + 0.75);
+    noiseGain.gain.setValueAtTime(0.13 * power, now);
+    noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.78);
+    noise.buffer = buffer;
+    noise.connect(filter).connect(noiseGain).connect(master);
+    noise.start(now);
+
+    const crackCount = type === "willow" ? 18 : type === "double" ? 15 : 10;
+    for (let i = 0; i < crackCount; i++) {
+      const t = now + 0.16 + Math.random() * (type === "willow" ? 1.25 : 0.85);
+      const crack = audioCtx.createOscillator();
+      const cg = audioCtx.createGain();
+      crack.type = Math.random() > 0.5 ? "triangle" : "square";
+      crack.frequency.value = 700 + Math.random() * 2200;
+      cg.gain.setValueAtTime(0.0001, t);
+      cg.gain.exponentialRampToValueAtTime(0.018 + Math.random() * 0.026, t + 0.008);
+      cg.gain.exponentialRampToValueAtTime(0.0001, t + 0.075 + Math.random() * 0.04);
+      crack.connect(cg).connect(master);
+      crack.start(t);
+      crack.stop(t + 0.14);
+    }
+
+    const delay = audioCtx.createDelay(1.2);
+    const feedback = audioCtx.createGain();
+    const echoGain = audioCtx.createGain();
+    delay.delayTime.value = 0.28 + Math.random() * 0.18;
+    feedback.gain.value = 0.18;
+    echoGain.gain.value = 0.12 * power;
+    master.connect(delay);
+    delay.connect(feedback).connect(delay);
+    delay.connect(echoGain).connect(audioCtx.destination);
+  }
+
+  function updateProgress() {
+    const count = Number(fed.maleToFemale) + Number(fed.femaleToMale);
+
+    if (stage === 0) {
+      progress.textContent = `吃饺子：${count} / 2 · 室内烤火：${indoorFire ? 1 : 0} / 1`;
+    } else if (stage === 1) {
+      progress.textContent = `室外烤火：${outdoorFire ? 1 : 0} / 1`;
+    } else {
+      progress.textContent = "烟花与流星：一起看冬夜";
+    }
+
+    if (stage === 0 && count === 2 && indoorFire) {
+      male.classList.add("locked");
+      female.classList.add("locked");
+      btn.disabled = false;
+      btn.textContent = "出门看烟花";
+    } else if (stage === 0 && count === 2 && !indoorFire) {
+      btn.disabled = true;
+      btn.textContent = "请点击室内火炉烤火";
+    } else if (stage === 0 && fed.maleToFemale && !fed.femaleToMale) {
+      btn.disabled = true;
+      btn.textContent = "请点击曾招晴，回喂兰颖";
+    } else if (stage === 0 && !fed.maleToFemale) {
+      btn.disabled = true;
+      btn.textContent = "请先点击兰颖喂曾招晴";
+    }
+
+    if (stage === 1) {
+      btn.disabled = !outdoorFire;
+      btn.textContent = outdoorFire ? "开启烟花" : "请点击室外火堆烤火";
+    }
+
+    if (stage === 2) {
+      btn.disabled = false;
+      btn.textContent = "开启五角星流星";
+    }
+
+    if (stage === 3) {
+      btn.disabled = false;
+      btn.textContent = "重新播放";
+    }
+  }
+
+  function feed(from) {
+    if (feeding) return;
+
+    if (from === "male" && fed.maleToFemale) return;
+    if (from === "female" && fed.femaleToMale) return;
+
+    if (from === "female" && !fed.maleToFemale) {
+      progress.textContent = "请先完成：兰颖喂曾招晴";
+      return;
+    }
+
+    feeding = true;
+    const source = from === "male" ? male : female;
+    const target = from === "male" ? female : male;
+
+    source.classList.add("feed");
+    setTimeout(() => target.classList.add("eat"), 520);
+
+    setTimeout(() => {
+      source.classList.remove("feed");
+      target.classList.remove("eat");
+      feeding = false;
+
+      if (from === "male") fed.maleToFemale = true;
+      if (from === "female") fed.femaleToMale = true;
+
+      updateProgress();
+    }, 1550);
+  }
+
+  male.addEventListener("click", () => feed("male"));
+  female.addEventListener("click", () => feed("female"));
+
+  heater.addEventListener("click", () => {
+    if (indoorFire) return;
+    initAudio();
+    indoorFire = true;
+    heater.classList.add("burning", "ready");
+    warmGlow.classList.add("show");
+    room.classList.add("warm");
+    heaterTip.textContent = "室内暖意已经升起来了";
+    updateProgress();
+  });
+
+  outsideHeater.addEventListener("click", () => {
+    if (outdoorFire || stage !== 1) return;
+    initAudio();
+    outdoorFire = true;
+    outsideHeater.classList.add("burning", "ready");
+    outsideGlow.classList.add("show");
+    outside.classList.add("warm");
+    outsideTip.textContent = "室外的火也烧起来了";
+    updateProgress();
+  });
+
+  btn.addEventListener("click", () => {
+    initAudio();
+
+    if (stage === 0) {
+      if (!fed.maleToFemale || !fed.femaleToMale || !indoorFire) return;
+
+      stage = 1;
+      room.classList.add("leave");
+      outside.classList.add("show");
+      nightCouple.classList.add("show");
+      updateProgress();
+      return;
+    }
+
+    if (stage === 1) {
+      if (!outdoorFire) return;
+
+      stage = 2;
+      fireworksOn = true;
+      startFireworksLoop();
+      updateProgress();
+      return;
+    }
+
+    if (stage === 2) {
+      stage = 3;
+      meteorOn = true;
+      startMeteorLoop();
+      updateProgress();
+      return;
+    }
+
+    location.reload();
+  });
+
+  updateProgress();
+
+  const particles = [];
+  const colors = [
+    "#ffd36e", "#ff7b8a", "#8fd7ff", "#b99cff",
+    "#9dffc4", "#ff9f5a", "#fff1a8", "#72e7ff",
+    "#ffb3e6", "#c8f7ff", "#ff6fd8", "#a6ff8a"
+  ];
+
+  function randomColor() {
+    return colors[Math.floor(Math.random() * colors.length)];
+  }
+
+  function addParticle(x, y, vx, vy, options = {}) {
+    particles.push({
+      x, y, vx, vy,
+      life: 1,
+      decay: options.decay || 0.008 + Math.random() * 0.008,
+      color: options.color || randomColor(),
+      size: options.size || 1.8 + Math.random() * 2.1,
+      gravity: options.gravity ?? 0.035,
+      drag: options.drag ?? 0.982,
+      twinkle: options.twinkle || false,
+      flicker: Math.random() * Math.PI * 2
+    });
+  }
+
+  function burst(x, y, type) {
+    const main = randomColor();
+    const secondary = randomColor();
+    const tertiary = randomColor();
+    const count = type === "willow" ? 130 : type === "ring" ? 110 : type === "double" ? 120 : 105;
+
+    if (type === "peony") {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const speed = 1.4 + Math.pow(Math.random(), 0.55) * 4.8;
+        addParticle(x, y, Math.cos(a) * speed, Math.sin(a) * speed, {
+          color: Math.random() > 0.22 ? main : "#ffffff",
+          gravity: 0.032,
+          twinkle: true
+        });
+      }
+    }
+
+    if (type === "ring") {
+      for (let i = 0; i < count; i++) {
+        const a = Math.PI * 2 * i / count;
+        const speed = 4.1 + Math.random() * 0.45;
+        addParticle(x, y, Math.cos(a) * speed, Math.sin(a) * speed, {
+          color: i % 3 === 0 ? secondary : main,
+          gravity: 0.018,
+          drag: 0.988,
+          size: 2 + Math.random() * 1.4
+        });
+      }
+    }
+
+    if (type === "willow") {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const speed = 1.2 + Math.random() * 4.2;
+        addParticle(x, y, Math.cos(a) * speed, Math.sin(a) * speed - 1.2, {
+          color: Math.random() > 0.35 ? "#ffd36e" : main,
+          gravity: 0.065,
+          drag: 0.991,
+          decay: 0.0055 + Math.random() * 0.004,
+          size: 1.5 + Math.random() * 1.6,
+          twinkle: true
+        });
+      }
+    }
+
+    if (type === "double") {
+      for (let ring = 0; ring < 2; ring++) {
+        const ringCount = ring === 0 ? 58 : 72;
+        const speed = ring === 0 ? 2.35 : 4.65;
+        const c = ring === 0 ? main : secondary;
+        for (let i = 0; i < ringCount; i++) {
+          const a = Math.PI * 2 * i / ringCount;
+          addParticle(x, y, Math.cos(a) * speed, Math.sin(a) * speed, {
+            color: c,
+            gravity: 0.025,
+            drag: 0.984,
+            twinkle: true
+          });
+        }
+      }
+    }
+
+    if (type === "spiral") {
+      for (let i = 0; i < count; i++) {
+        const t = i / count;
+        const a = t * Math.PI * 5.2;
+        const speed = 1.1 + t * 4.8;
+        addParticle(x, y, Math.cos(a) * speed, Math.sin(a) * speed, {
+          color: i % 4 === 0 ? secondary : main,
+          gravity: 0.022,
+          drag: 0.986,
+          size: 1.7 + Math.random() * 1.8
+        });
+      }
+    }
+
+    if (type === "star") {
+      const points = 5;
+      for (let i = 0; i < count; i++) {
+        const t = i / count;
+        const edge = t * points;
+        const index = Math.floor(edge);
+        const local = edge - index;
+        const a1 = -Math.PI / 2 + index * Math.PI * 2 / points;
+        const a2 = -Math.PI / 2 + (index + 1) * Math.PI * 2 / points;
+        const r1 = index % 2 === 0 ? 5.1 : 2.35;
+        const r2 = (index + 1) % 2 === 0 ? 5.1 : 2.35;
+        const px = Math.cos(a1) * r1 * (1 - local) + Math.cos(a2) * r2 * local;
+        const py = Math.sin(a1) * r1 * (1 - local) + Math.sin(a2) * r2 * local;
+        const speed = 0.82 + Math.random() * 0.08;
+        addParticle(x, y, px * speed, py * speed, {
+          color: i % 3 === 0 ? secondary : main,
+          gravity: 0.012,
+          drag: 0.989,
+          twinkle: true
+        });
+      }
+    }
+
+    if (type === "heart") {
+      for (let i = 0; i < count; i++) {
+        const t = Math.PI * 2 * i / count;
+        const hx = 16 * Math.pow(Math.sin(t), 3);
+        const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+        const scale = 0.22 + Math.random() * 0.035;
+        addParticle(x, y, hx * scale, hy * scale, {
+          color: Math.random() > 0.25 ? "#ff7b9c" : "#ffd7e6",
+          gravity: 0.018,
+          drag: 0.987,
+          size: 1.8 + Math.random() * 1.5,
+          twinkle: true
+        });
+      }
+    }
+
+    if (type === "gold") {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const speed = 0.8 + Math.random() * 4.6;
+        addParticle(x, y, Math.cos(a) * speed, Math.sin(a) * speed, {
+          color: Math.random() > 0.25 ? "#ffe08a" : "#fff8d7",
+          gravity: 0.045,
+          drag: 0.986,
+          decay: 0.006 + Math.random() * 0.006,
+          twinkle: true
+        });
+      }
+    }
+
+    if (type === "pearl") {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const speed = 1.2 + Math.random() * 3.8;
+        addParticle(x, y, Math.cos(a) * speed, Math.sin(a) * speed, {
+          color: [main, secondary, tertiary][i % 3],
+          gravity: 0.028,
+          drag: 0.986,
+          size: 2.2 + Math.random() * 2.2,
+          twinkle: true
+        });
+      }
+    }
+
+    if (type === "crown") {
+      for (let i = 0; i < count; i++) {
+        const a = Math.PI * 2 * i / count;
+        const wave = 1 + Math.sin(i * 0.42) * 0.22;
+        const speed = (3.1 + Math.random() * 0.55) * wave;
+        addParticle(x, y, Math.cos(a) * speed, Math.sin(a) * speed, {
+          color: i % 2 ? main : secondary,
+          gravity: 0.02,
+          drag: 0.987,
+          twinkle: true
+        });
+      }
+    }
+
+    particles.push({
+      x, y, vx: 0, vy: 0,
+      life: 1, decay: 0.085,
+      color: "#ffffff", size: 18,
+      gravity: 0, drag: 1, flash: true
+    });
+
+    playBoom(0.82 + Math.random() * 0.35, type);
+  }
+
+  function startFireworksLoop() {
+    const types = ["peony", "ring", "willow", "double", "spiral", "star", "heart", "gold", "pearl", "crown"];
+    let step = 0;
+
+    function schedule() {
+      if (!fireworksOn) return;
+
+      const pattern = Math.random();
+      const baseX = canvas.width * (0.16 + Math.random() * 0.68);
+      const baseY = canvas.height * (0.14 + Math.random() * 0.28);
+      const type = types[step % types.length];
+      step++;
+
+      if (pattern < 0.42) {
+        burst(baseX, baseY, type);
+      } else if (pattern < 0.76) {
+        burst(baseX, baseY, type);
+        setTimeout(() => {
+          if (fireworksOn) {
+            burst(
+              canvas.width * (0.18 + Math.random() * 0.64),
+              canvas.height * (0.15 + Math.random() * 0.25),
+              types[Math.floor(Math.random() * types.length)]
+            );
+          }
+        }, 260 + Math.random() * 260);
+      } else {
+        const offsets = [-130, 0, 130];
+        offsets.forEach((offset, index) => {
+          setTimeout(() => {
+            if (!fireworksOn) return;
+            burst(
+              Math.max(80, Math.min(canvas.width - 80, baseX + offset)),
+              baseY + (Math.random() - 0.5) * 70,
+              types[(step + index) % types.length]
+            );
+          }, index * 210 + Math.random() * 90);
+        });
+      }
+
+      const wait = pattern > 0.76 ? 1750 + Math.random() * 650 : 1050 + Math.random() * 620;
+      setTimeout(schedule, wait);
+    }
+
+    schedule();
+  }
+
+  function animateFireworks() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += p.gravity;
+      p.vx *= p.drag;
+      p.vy *= p.drag;
+      p.life -= p.decay;
+
+      if (p.life <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+
+      let alpha = Math.max(p.life, 0);
+      if (p.twinkle) {
+        p.flicker += 0.28;
+        alpha *= 0.62 + Math.abs(Math.sin(p.flicker)) * 0.38;
+      }
+
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = p.color;
+      ctx.shadowBlur = p.flash ? 30 : 13;
+      ctx.shadowColor = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size * (p.flash ? p.life : 1), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.globalAlpha = 1;
+    ctx.shadowBlur = 0;
+    requestAnimationFrame(animateFireworks);
+  }
+  animateFireworks();
+
+  function starPath(points = 5) {
+    const outer = 12;
+    const inner = 5.2;
+    let d = "";
+    for (let i = 0; i < points * 2; i++) {
+      const r = i % 2 === 0 ? outer : inner;
+      const a = -Math.PI / 2 + i * Math.PI / points;
+      const x = Math.cos(a) * r;
+      const y = Math.sin(a) * r;
+      d += `${i === 0 ? "M" : "L"}${x.toFixed(2)},${y.toFixed(2)} `;
+    }
+    return d + "Z";
+  }
+
+  function createMeteor() {
+    const points = [3, 4, 5][Math.floor(Math.random() * 3)];
+    const scale = 0.72 + Math.random() * 0.22;
+    const duration = 2.1 + Math.random() * 0.7;
+
+    const meteor = document.createElement("div");
+    meteor.className = "meteor";
+    meteor.style.setProperty("--duration", duration + "s");
+
+    const startX = innerWidth * (0.72 + Math.random() * 0.22);
+    const startY = innerHeight * (0.02 + Math.random() * 0.1);
+    const dx = -innerWidth * (0.58 + Math.random() * 0.12);
+    const dy = innerHeight * (0.58 + Math.random() * 0.12);
+
+    meteor.style.left = startX + "px";
+    meteor.style.top = startY + "px";
+    meteor.style.setProperty("--dx", dx + "px");
+    meteor.style.setProperty("--dy", dy + "px");
+    meteor.style.transform = `rotate(45deg) scale(${scale})`;
+
+    const color = ["#fff3b0", "#b9e7ff", "#ffd1e8", "#d8c8ff"][Math.floor(Math.random() * 4)];
+    const id = "tailGrad" + Date.now() + Math.floor(Math.random() * 1000);
+
+    meteor.innerHTML = `
+      <svg viewBox="-22 -16 44 32">
+        <defs>
+          <linearGradient id="${id}" x1="0%" y1="50%" x2="100%" y2="50%">
+            <stop offset="0%" stop-color="${color}" stop-opacity="0"/>
+            <stop offset="55%" stop-color="${color}" stop-opacity=".22"/>
+            <stop offset="100%" stop-color="${color}" stop-opacity=".72"/>
+          </linearGradient>
+        </defs>
+        <path class="tail" d="M-20,-3 L0,-1.2 L0,1.2 L-20,3 Z" fill="url(#${id})"/>
+        <path d="${starPath(points)}" fill="${color}" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round"/>
+      </svg>
+    `;
+
+    meteorLayer.appendChild(meteor);
+    requestAnimationFrame(() => meteor.classList.add("run"));
+    setTimeout(() => meteor.remove(), duration * 1000 + 100);
+  }
+
+  function startMeteorLoop() {
+    function schedule() {
+      if (!meteorOn) return;
+
+      createMeteor();
+      setTimeout(createMeteor, 180 + Math.random() * 180);
+      setTimeout(createMeteor, 360 + Math.random() * 220);
+
+      setTimeout(schedule, 1500 + Math.random() * 900);
+    }
+    schedule();
+  }
+</script>
+</body>
+</html>
